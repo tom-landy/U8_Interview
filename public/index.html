@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 8 Catch-up Interview</title>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6475; --line:#d9dde5; --bg:#f5f6f8; --card:#fff;
+    --accent:#1f5fbf; --accent-soft:#e8f0fc; --ok:#1d7a46; --warn:#a15c00; --bad:#b42318;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .bar h1{font-size:17px;margin:0;font-weight:650}
+  .bar .who{color:var(--muted);font-size:14px;margin-left:auto}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;max-width:1040px;margin:0 auto;padding:0 20px 10px}
+  .steps span{font-size:12.5px;padding:3px 10px;border-radius:99px;background:#eef0f4;color:var(--muted)}
+  .steps span.on{background:var(--accent);color:#fff}
+  .steps span.done{background:#dcefe3;color:var(--ok)}
+  main{max-width:1040px;margin:0 auto;padding:22px 20px 80px}
+  section.step{display:none}
+  section.step.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
+  h2{font-size:22px;margin:0 0 6px}
+  h3{font-size:16px;margin:18px 0 6px}
+  p.lead{color:var(--muted);margin:0 0 14px}
+  label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+  .hint{font-weight:400;color:var(--muted);font-size:13px}
+  input[type=text],input[type=password],input[type=date],textarea,select{width:100%;font:inherit;padding:9px 11px;border:1px solid #c4cad6;border-radius:8px;background:#fff;color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 18px}
+  @media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+  button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px;cursor:pointer}
+  button.ghost{background:#fff;color:var(--accent)}
+  button.quiet{background:#fff;color:var(--muted);border-color:var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row.end{justify-content:flex-end}
+  .note{background:var(--accent-soft);border-radius:8px;padding:10px 14px;font-size:14px;margin:10px 0}
+  .warnbox{background:#fff4e5;border:1px solid #f3d19e;color:#6b3d00;border-radius:8px;padding:10px 14px;font-size:14px;margin:10px 0}
+  .err{color:var(--bad);font-size:14px;min-height:1em;margin-top:8px}
+  .presetrow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+  .presetrow button{font-size:13px;padding:5px 10px}
+
+  /* interview */
+  .ilayout{display:grid;grid-template-columns:1fr 300px;gap:16px}
+  @media (max-width:900px){.ilayout{grid-template-columns:1fr}}
+  .chat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;height:62vh;min-height:420px}
+  .log{flex:1;overflow-y:auto;padding:16px}
+  .msg{max-width:84%;margin:0 0 12px;padding:10px 13px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+  .msg .t{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px;font-weight:600}
+  .msg.ai{background:#f0f2f6}
+  .msg.me{background:var(--accent-soft);margin-left:auto}
+  .typing{color:var(--muted);font-style:italic;font-size:14px;padding:0 16px 8px}
+  .composer{border-top:1px solid var(--line);padding:10px}
+  .composer textarea{min-height:76px}
+  .side .card{padding:14px 16px}
+  .side h3{margin-top:0}
+  .qlist{list-style:none;padding:0;margin:0}
+  .qlist li{font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;margin-bottom:6px;cursor:pointer;background:#fff}
+  .qlist li.used{background:#eef7f1;border-color:#bfe0cb;color:var(--ok)}
+  .qlist li:hover{border-color:var(--accent)}
+  .mic.live{background:var(--bad);border-color:var(--bad);color:#fff}
+  .small{font-size:13px;color:var(--muted)}
+  .appcard dt{font-weight:650;font-size:13px;color:var(--muted);margin-top:10px;text-transform:uppercase;letter-spacing:.03em}
+  .appcard dd{margin:2px 0 0}
+  table.score{width:100%;border-collapse:collapse;margin-top:6px}
+  table.score th,table.score td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top;font-size:14px}
+  table.score select{width:auto}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:#eef0f4;color:var(--muted)}
+  .tag.e{background:#fde8e8;color:var(--bad)}
+  .wc{font-size:12.5px;color:var(--muted);text-align:right}
+
+  /* evidence */
+  .ev h2{font-size:20px}
+  .ev h3{border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:22px}
+  .ev table{width:100%;border-collapse:collapse;font-size:14px}
+  .ev td,.ev th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+  .ev .tr p{margin:0 0 6px}
+  .ev .tr b{display:inline-block;min-width:150px}
+  .sig{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+  .sig div{border-top:1px solid var(--ink);padding-top:4px;font-size:13px;margin-top:36px}
+  .print-only{display:none}
+  .mirror{white-space:pre-wrap}
+  @media print{
+    header,.no-print,section.step:not(#s-teacher){display:none!important}
+    body{background:#fff}
+    main{padding:0;max-width:none}
+    .card{border:none;padding:0}
+    .print-only{display:block}
+    .ev textarea,.ev select{display:none!important}
+    .sig{break-inside:avoid}
+    .ev h3{break-after:avoid}
+    .msg{max-width:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Unit 8 Recruitment and Selection: catch-up interview</h1>
+    <div class="who" id="who"></div>
+  </div>
+  <div class="steps" id="steps"></div>
+</header>
+
+<main>
+
+<!-- 0. START -->
+<section class="step" id="s-start">
+  <div class="card">
+    <h2>Before you start</h2>
+    <p class="lead">This replaces the live interview you missed. You will do two interviews: first you are the <b>candidate</b>, then you are the <b>interviewer</b>. Your teacher supervises and signs off the evidence at the end.</p>
+    <div class="note">
+      <b>Rules.</b> Work on your own. Answer in your own words, out loud with the microphone or by typing. Copy and paste is switched off in answer boxes and every attempt is logged. Leaving this page is logged. Your teacher sees the full log.
+    </div>
+    <div class="grid3">
+      <div><label for="f-code">Session code <span class="hint">from your teacher</span></label><input type="password" id="f-code" autocomplete="off"></div>
+      <div><label for="f-name">Full name</label><input type="text" id="f-name" autocomplete="name"></div>
+      <div><label for="f-num">Learner number</label><input type="text" id="f-num"></div>
+    </div>
+    <div class="grid3">
+      <div><label for="f-group">Group</label><input type="text" id="f-group"></div>
+      <div><label for="f-reason">Reason for catch-up</label>
+        <select id="f-reason"><option value="">Choose</option><option>Illness</option><option>Absence</option><option>Authorised absence</option><option>Other</option></select></div>
+      <div><label for="f-date">Date</label><input type="date" id="f-date"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Part 1 job pack: the job you are applying for</h2>
+    <p class="lead">Use a classmate's job pack if your teacher gives you one (that is what the spec expects). Otherwise use a sample.</p>
+    <div class="presetrow" id="presetsA"></div>
+    <div class="grid2">
+      <div><label for="a-title">Job title</label><input type="text" id="a-title"></div>
+      <div><label for="a-biz">Business <span class="hint">large business, 250+ staff</span></label><input type="text" id="a-biz"></div>
+    </div>
+    <label for="a-jd">Job description: main duties</label><textarea id="a-jd"></textarea>
+    <label for="a-ps">Person specification: essential and desirable</label><textarea id="a-ps"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>Part 2 job pack: your own job role</h2>
+    <p class="lead">Use the documents you made for B.P3 (job description, person specification, interview questions). You will interview an applicant for this job.</p>
+    <div class="presetrow" id="presetsB"></div>
+    <div class="grid2">
+      <div><label for="b-title">Job title</label><input type="text" id="b-title"></div>
+      <div><label for="b-biz">Business</label><input type="text" id="b-biz"></div>
+    </div>
+    <label for="b-jd">Job description: main duties</label><textarea id="b-jd"></textarea>
+    <div class="grid2">
+      <div><label for="b-ess">Essential criteria <span class="hint">one per line</span></label><textarea id="b-ess"></textarea></div>
+      <div><label for="b-des">Desirable criteria <span class="hint">one per line</span></label><textarea id="b-des"></textarea></div>
+    </div>
+    <label for="b-qs">Your planned interview questions <span class="hint">one per line, at least 5</span></label>
+    <textarea id="b-qs" style="min-height:140px"></textarea>
+    <div class="warnbox" id="sampleWarn" style="display:none">You are using sample documents for Part 2. That still evidences B.P4, but your teacher will want your own B.P3 documents for the portfolio.</div>
+    <div class="err" id="startErr"></div>
+    <div class="row end"><button id="btnStart">Start Part 1</button></div>
+  </div>
+</section>
+
+<!-- 1. INTERVIEWEE -->
+<section class="step" id="s-one">
+  <h2>Part 1: you are the candidate</h2>
+  <p class="lead" id="oneLead"></p>
+  <div class="ilayout">
+    <div class="chat">
+      <div class="log" id="log1" aria-live="polite"></div>
+      <div class="typing" id="typing1"></div>
+      <div class="composer no-print">
+        <textarea id="in1" placeholder="Your answer. Speak with the microphone or type."></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="quiet mic" id="mic1" type="button">Microphone</button>
+          <span class="small" id="wc1"></span>
+          <span style="flex:1"></span>
+          <button class="quiet" id="retry1" style="display:none">Retry</button>
+          <button id="send1">Send answer</button>
+        </div>
+        <div class="err" id="err1"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>Tips</h3>
+        <ul class="small" style="padding-left:18px;margin:0">
+          <li>Give a real example: Situation, Task, Action, Result.</li>
+          <li>Say <i>why</i>, not just what. Link it to the job.</li>
+          <li>Formal language. No "like", "basically", slang.</li>
+          <li>Ask the panel a good question at the end.</li>
+        </ul>
+        <label class="small" style="font-weight:600;margin-top:12px"><input type="checkbox" id="speak1"> Read questions aloud</label>
+      </div>
+      <div class="card"><h3>The job</h3><div class="small" id="jobA"></div></div>
+    </div>
+  </div>
+  <div class="row end" style="margin-top:14px"><button id="next1" disabled>Continue to Part 2</button></div>
+</section>
+
+<!-- 2. REVIEW APPLICATION -->
+<section class="step" id="s-review">
+  <h2>Part 2: review the application</h2>
+  <p class="lead">An applicant has applied for your job. Read their application against your person specification before you interview them.</p>
+  <div class="card appcard" id="appCard"><p class="small">Loading the application...</p></div>
+  <div class="card">
+    <label for="shortlist">Shortlisting notes: what looks strong, what is unclear, what will you probe in the interview? <span class="hint">at least 40 words</span></label>
+    <textarea id="shortlist" class="nopaste"></textarea>
+    <div class="wc" id="wcShort"></div>
+    <div class="err" id="errReview"></div>
+    <div class="row end"><button class="quiet" id="retryApp" style="display:none">Retry</button><button id="next2" disabled>Start the interview</button></div>
+  </div>
+</section>
+
+<!-- 3. INTERVIEWER -->
+<section class="step" id="s-three">
+  <h2>Part 2: you are the interviewer</h2>
+  <p class="lead">Open the interview, ask your questions, and follow up when an answer is vague. You can adapt your planned questions. Ask at least 5 questions, then close the interview politely and press End interview.</p>
+  <div class="ilayout">
+    <div class="chat">
+      <div class="log" id="log3" aria-live="polite"></div>
+      <div class="typing" id="typing3"></div>
+      <div class="composer no-print">
+        <textarea id="in3" placeholder="Your question or comment to the applicant."></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="quiet mic" id="mic3" type="button">Microphone</button>
+          <span class="small" id="qcount"></span>
+          <span style="flex:1"></span>
+          <button class="quiet" id="retry3" style="display:none">Retry</button>
+          <button id="send3">Ask</button>
+        </div>
+        <div class="err" id="err3"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card"><h3>Your planned questions</h3><p class="small">Click one to put it in the box, then adapt it.</p><ul class="qlist" id="qlist"></ul></div>
+      <div class="card"><h3>Applicant</h3><div class="small" id="appMini"></div>
+        <label class="small" style="font-weight:600;margin-top:10px"><input type="checkbox" id="speak3"> Read answers aloud</label></div>
+    </div>
+  </div>
+  <div class="row end" style="margin-top:14px"><button id="end3" disabled>End interview</button></div>
+</section>
+
+<!-- 4. SCORING -->
+<section class="step" id="s-score">
+  <h2>Part 2: score and decide</h2>
+  <p class="lead">Score the applicant against each criterion using only what they said and wrote. 1 = no evidence, 3 = some evidence, 5 = strong, specific evidence.</p>
+  <div class="card">
+    <table class="score" id="scoreTable"></table>
+  </div>
+  <div class="card">
+    <label for="decision">Decision</label>
+    <select id="decision" style="max-width:320px"><option value="">Choose</option><option>Offer the job</option><option>Invite to second interview</option><option>Do not offer</option></select>
+    <label for="justify">Justify your decision with evidence from the interview and application <span class="hint">at least 60 words</span></label>
+    <textarea id="justify" class="nopaste" style="min-height:120px"></textarea>
+    <div class="wc" id="wcJustify"></div>
+    <label for="fair">How did you keep the process fair and within equal opportunities law? <span class="hint">at least 30 words</span></label>
+    <textarea id="fair" class="nopaste"></textarea>
+    <div class="wc" id="wcFair"></div>
+    <div class="err" id="errScore"></div>
+    <div class="row end"><button id="next4">Continue</button></div>
+  </div>
+</section>
+
+<!-- 5. REFLECTION -->
+<section class="step" id="s-reflect">
+  <h2>Quick reflection</h2>
+  <p class="lead">Short answers now, while it is fresh. You will use these and your teacher's feedback for your SWOT analysis and development plan.</p>
+  <div class="card">
+    <label for="r1">As the candidate, what went well and what would you do differently?</label><textarea id="r1" class="nopaste"></textarea><div class="wc" id="wcR1"></div>
+    <label for="r2">As the interviewer, which of your questions worked best, and which did not get the information you needed?</label><textarea id="r2" class="nopaste"></textarea><div class="wc" id="wcR2"></div>
+    <label for="r3">Which one interview skill do you most need to develop, and how will you develop it?</label><textarea id="r3" class="nopaste"></textarea><div class="wc" id="wcR3"></div>
+    <div class="err" id="errReflect"></div>
+    <div class="row end"><button id="next5">Finish and hand to teacher</button></div>
+  </div>
+</section>
+
+<!-- 6. TEACHER -->
+<section class="step" id="s-teacher">
+  <div class="card no-print" id="teacherGate">
+    <h2>Teacher sign-off</h2>
+    <p class="lead">Learner: hand the device to your teacher now. Teacher: enter your code to generate the draft observation record, check it against the transcript, edit it, then print or save as PDF.</p>
+    <div class="grid2">
+      <div><label for="t-code">Teacher code</label><input type="password" id="t-code" autocomplete="off"></div>
+      <div><label for="t-name">Assessor name</label><input type="text" id="t-name"></div>
+    </div>
+    <div class="err" id="errTeacher"></div>
+    <div class="row end"><button id="btnReport">Generate draft record</button></div>
+  </div>
+  <div id="evidence" class="card ev"></div>
+  <div class="row end no-print" style="margin-top:12px" id="printRow" hidden>
+    <button class="quiet" id="btnJson">Download data (JSON)</button>
+    <button class="ghost" id="btnRegen">Regenerate draft</button>
+    <button id="btnPrint">Print / save PDF</button>
+  </div>
+  <div class="row no-print" style="margin-top:30px"><button class="quiet" id="btnReset">Start a new learner</button></div>
+</section>
+
+</main>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- presets ----------
+const PRESETS_A = {
+  "Customer Service Assistant (supermarket)": {
+    title: "Customer Service Assistant (part time)",
+    business: "A national supermarket chain with over 300 stores and 60,000 staff",
+    jd: "Serve customers on tills and self-checkout.\nHandle customer queries, refunds and complaints politely.\nKeep shelves stocked, rotated and tidy.\nFollow food safety and age-restricted sales procedures.\nWork as part of a team across weekday evenings and weekends.",
+    ps: "Essential: good communication skills; friendly and polite manner; reliable and punctual; able to work in a team; basic numeracy.\nDesirable: previous customer-facing experience; experience handling cash; awareness of food hygiene."
+  },
+  "Trainee Administrator (bank)": {
+    title: "Trainee Administrator (apprenticeship)",
+    business: "A UK high-street bank with over 20,000 employees",
+    jd: "Process customer documents and update records accurately.\nAnswer phone and email enquiries and pass on messages.\nSupport the team with filing, data entry and scheduling.\nFollow data protection (UK GDPR) and confidentiality rules.\nComplete an apprenticeship qualification alongside work.",
+    ps: "Essential: accurate attention to detail; good written and spoken English; confident with Microsoft Office; organised; respects confidentiality.\nDesirable: office or work experience; Level 3 Business study; interest in financial services."
+  },
+  "Junior Sales Assistant (fashion retail)": {
+    title: "Junior Sales Assistant",
+    business: "A fashion retailer with 450 stores across the UK and Europe",
+    jd: "Greet customers and help them find products.\nUse tills and process returns.\nRecommend products and promote store offers to hit sales targets.\nReplenish stock and keep displays merchandised.\nHelp with stock deliveries and stock counts.",
+    ps: "Essential: confident communicator; interest in fashion and the brand; team player; flexible about shifts including Saturdays.\nDesirable: sales or retail experience; social media awareness; second language."
+  }
+};
+const PRESETS_B = {
+  "Café Team Member (coffee chain)": {
+    title: "Café Team Member",
+    business: "A coffee shop chain with over 1,000 UK outlets",
+    jd: "Prepare and serve hot and cold drinks and food to brand standards.\nTake orders and payments accurately.\nKeep the café clean and follow food hygiene rules.\nWork quickly as part of a team during busy periods.",
+    ess: "Friendly customer service skills\nAble to work well in a team under pressure\nReliable and punctual\nWilling to follow food hygiene procedures",
+    des: "Previous hospitality or customer service experience\nFood hygiene certificate\nAvailable at weekends",
+    qs: "Why do you want to work for us?\nWhat do you know about our company?\nTell me about a time you worked in a team to get something done.\nHow would you deal with a customer who is unhappy with their drink?\nHow do you cope when you are under pressure?\nWhat are your strengths and what would you like to improve?\nWhat availability do you have?"
+  },
+  "Warehouse Operative (online retailer)": {
+    title: "Warehouse Operative (seasonal)",
+    business: "An online retailer with 25 UK distribution centres and 70,000 staff",
+    jd: "Pick and pack customer orders accurately using a handheld scanner.\nMeet productivity targets.\nFollow health and safety rules including manual handling.\nWork rotating shifts during the peak season (October to January).",
+    ess: "Able to follow instructions accurately\nReliable and good attendance\nAware of the importance of health and safety\nAble to work to targets",
+    des: "Previous warehouse or physical work\nExperience using scanners or stock systems\nFlexible about shifts",
+    qs: "Why are you interested in this seasonal role?\nHow would you make sure you pick orders accurately?\nTell me about a time you had to meet a deadline or target.\nWhat would you do if you saw a colleague lifting something unsafely?\nHow do you stay motivated doing repetitive work?\nWhat shifts can you work?"
+  }
+};
+
+// ---------- state ----------
+const KEY = "u8i_state_v1";
+const STEPS = [["start","Details"],["one","Candidate"],["review","Review"],["three","Interviewer"],["score","Decide"],["reflect","Reflect"],["teacher","Sign-off"]];
+const blank = () => ({
+  step: "start", created: new Date().toISOString(), samplesUsed: {a:false,b:false},
+  code: "", student: {name:"",num:"",group:"",reason:"",date:new Date().toISOString().slice(0,10)},
+  packA: {title:"",business:"",jd:"",ps:""},
+  packB: {title:"",business:"",jd:"",essential:[],desirable:[],questions:[]},
+  s1: {t0:null, transcript:[], done:false},
+  candidate: null, shortlist: "",
+  s3: {t0:null, transcript:[], done:false},
+  scoring: {scores:{}, notes:{}, decision:"", justify:"", fair:""},
+  reflect: {r1:"",r2:"",r3:""},
+  integrity: [], report: null, teacher: {name:"", statement:"", judgements:{}, comments:""}
+});
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch { S = blank(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+// ---------- tiny DOM helpers ----------
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+};
+const words = (s) => (String(s).trim().match(/\S+/g) || []).length;
+const lines = (s) => String(s).split(/\n+/).map(x => x.trim()).filter(Boolean);
+const mmss = (ms) => { const s = Math.max(0, Math.round(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+
+// ---------- integrity log ----------
+function logEvent(type, detail) {
+  S.integrity.push({ at: new Date().toISOString(), step: S.step, type, detail: detail || "" });
+  save();
+}
+let hiddenAt = null;
+document.addEventListener("visibilitychange", () => {
+  if (["start","teacher"].includes(S.step)) return;
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt) { logEvent("left_page", `away ${mmss(Date.now()-hiddenAt)}`); hiddenAt = null; }
+});
+function guard(ta, label) {
+  ta.addEventListener("paste", (e) => { e.preventDefault(); const t = (e.clipboardData||window.clipboardData)?.getData("text") || ""; logEvent("paste_blocked", `${label}: ${t.length} chars`); flash(ta); });
+  ta.addEventListener("drop", (e) => { e.preventDefault(); logEvent("drop_blocked", label); flash(ta); });
+  ta.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+function flash(ta) { ta.style.outline = "3px solid var(--bad)"; setTimeout(() => ta.style.outline = "", 600); }
+
+// keystroke tracker per composer
+function tracker(ta) {
+  const t = { keys: 0, first: null, voice: false, shownAt: Date.now() };
+  ta.addEventListener("keydown", (e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter") { t.keys++; if (!t.first) t.first = Date.now(); } });
+  t.reset = () => { t.keys = 0; t.first = null; t.voice = false; t.shownAt = Date.now(); };
+  t.meta = (text) => {
+    const now = Date.now();
+    return { mode: t.voice ? (t.keys > 10 ? "voice+typed" : "voice") : "typed", chars: text.length, keys: t.keys,
+      thinkMs: (t.first || now) - t.shownAt, totalMs: now - t.shownAt };
+  };
+  return t;
+}
+
+// ---------- API ----------
+async function api(task, payload, extraHeaders = {}) {
+  const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json", "x-access-code": S.code, ...extraHeaders }, body: JSON.stringify({ task, payload }) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+  return j;
+}
+
+// ---------- speech ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function setupMic(btn, ta, trk) {
+  if (!SR) { btn.disabled = true; btn.title = "Voice input needs Chrome or Edge"; btn.textContent = "Mic not supported"; return; }
+  let rec = null, base = "";
+  btn.addEventListener("click", () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = "en-GB"; rec.continuous = true; rec.interimResults = true;
+    base = ta.value ? ta.value.replace(/\s*$/, " ") : "";
+    rec.onresult = (e) => {
+      let fin = "", inter = "";
+      for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; (r.isFinal ? (fin += r[0].transcript) : (inter += r[0].transcript)); }
+      ta.value = base + fin + inter; trk.voice = true; ta.dispatchEvent(new Event("input"));
+    };
+    rec.onend = () => { btn.classList.remove("live"); btn.textContent = "Microphone"; rec = null; };
+    rec.onerror = (e) => { if (e.error === "not-allowed") alert("Microphone blocked. Allow it in the browser address bar, or type instead."); };
+    rec.start(); btn.classList.add("live"); btn.textContent = "Stop mic";
+  });
+}
+function speak(text, on) {
+  if (!on || !window.speechSynthesis) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 1; speechSynthesis.speak(u);
+}
+
+// ---------- navigation ----------
+function go(step) {
+  S.step = step; save();
+  document.querySelectorAll("section.step").forEach(s => s.classList.toggle("on", s.id === "s-" + step));
+  const idx = STEPS.findIndex(s => s[0] === step);
+  $("steps").replaceChildren(...STEPS.map(([k,l],i) => el("span", { class: i < idx ? "done" : i === idx ? "on" : "", text: `${i+1}. ${l}` })));
+  $("who").textContent = S.student.name ? `${S.student.name} · ${S.student.num}` : "";
+  window.scrollTo(0,0);
+  ({ one: enterOne, review: enterReview, three: enterThree, score: enterScore, reflect: enterReflect, teacher: enterTeacher })[step]?.();
+}
+
+// ---------- START ----------
+function bindStart() {
+  const f = (id, v) => { $(id).value = v ?? ""; };
+  f("f-code", S.code); f("f-name", S.student.name); f("f-num", S.student.num); f("f-group", S.student.group); f("f-reason", S.student.reason); f("f-date", S.student.date);
+  f("a-title", S.packA.title); f("a-biz", S.packA.business); f("a-jd", S.packA.jd); f("a-ps", S.packA.ps);
+  f("b-title", S.packB.title); f("b-biz", S.packB.business); f("b-jd", S.packB.jd);
+  f("b-ess", S.packB.essential.join("\n")); f("b-des", S.packB.desirable.join("\n")); f("b-qs", S.packB.questions.join("\n"));
+  for (const [name,p] of Object.entries(PRESETS_A)) $("presetsA").append(el("button", { class: "ghost", type: "button", text: "Sample: " + name, onclick: () => {
+    f("a-title", p.title); f("a-biz", p.business); f("a-jd", p.jd); f("a-ps", p.ps); S.samplesUsed.a = true; } }));
+  for (const [name,p] of Object.entries(PRESETS_B)) $("presetsB").append(el("button", { class: "ghost", type: "button", text: "Sample: " + name, onclick: () => {
+    f("b-title", p.title); f("b-biz", p.business); f("b-jd", p.jd); f("b-ess", p.ess); f("b-des", p.des); f("b-qs", p.qs); S.samplesUsed.b = true; $("sampleWarn").style.display = "block"; } }));
+  if (S.samplesUsed.b) $("sampleWarn").style.display = "block";
+
+  $("btnStart").onclick = async () => {
+    const err = $("startErr"); err.textContent = "";
+    S.code = $("f-code").value.trim();
+    S.student = { name: $("f-name").value.trim(), num: $("f-num").value.trim(), group: $("f-group").value.trim(), reason: $("f-reason").value, date: $("f-date").value };
+    S.packA = { title: $("a-title").value.trim(), business: $("a-biz").value.trim(), jd: $("a-jd").value.trim(), ps: $("a-ps").value.trim() };
+    S.packB = { title: $("b-title").value.trim(), business: $("b-biz").value.trim(), jd: $("b-jd").value.trim(),
+      essential: lines($("b-ess").value), desirable: lines($("b-des").value), questions: lines($("b-qs").value) };
+    save();
+    const miss = [];
+    if (!S.student.name) miss.push("your name");
+    if (!S.student.num) miss.push("learner number");
+    if (!S.packA.title || !S.packA.business || words(S.packA.jd) < 10) miss.push("Part 1 job title, business and duties");
+    if (!S.packB.title || !S.packB.business || words(S.packB.jd) < 10) miss.push("Part 2 job title, business and duties");
+    if (S.packB.essential.length < 2) miss.push("at least 2 essential criteria");
+    if (S.packB.questions.length < 5) miss.push("at least 5 interview questions");
+    if (miss.length) { err.textContent = "Missing: " + miss.join(", ") + "."; return; }
+    $("btnStart").disabled = true;
+    try {
+      const r = await fetch("/api/check", { method: "POST", headers: { "x-access-code": S.code } });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "Could not connect"); }
+      logEvent("started", `samples: A=${S.samplesUsed.a} B=${S.samplesUsed.b}`);
+      go("one");
+    } catch (e) { err.textContent = e.message; }
+    finally { $("btnStart").disabled = false; }
+  };
+}
+
+// ---------- chat rendering ----------
+function renderLog(logEl, transcript, t0, aiLabel, meLabel, prefix) {
+  logEl.replaceChildren(...transcript.map(m => el("div", { class: "msg " + (m.who === "ai" ? "ai" : "me") },
+    el("span", { class: "t", text: `${m.who === "ai" ? aiLabel : meLabel} · ${prefix} ${mmss(new Date(m.at) - new Date(t0))}` }), m.text)));
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ---------- PART 1 ----------
+let trk1, busy1 = false;
+function bindOne() {
+  const ta = $("in1"); guard(ta, "Part 1 answer"); trk1 = tracker(ta); setupMic($("mic1"), ta, trk1);
+  ta.addEventListener("input", () => { $("wc1").textContent = words(ta.value) + " words"; });
+  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("send1").click(); });
+  $("send1").onclick = async () => {
+    const text = ta.value.trim(); if (!text || busy1 || S.s1.done) return;
+    S.s1.transcript.push({ who: "student", text, at: new Date().toISOString(), meta: trk1.meta(text) });
+    ta.value = ""; $("wc1").textContent = ""; trk1.reset(); save(); draw1(); await ai1();
+  };
+  $("retry1").onclick = ai1;
+  $("next1").onclick = () => go("review");
+}
+function draw1() { renderLog($("log1"), S.s1.transcript, S.s1.t0, "Panel", "You", "S1"); }
+async function ai1() {
+  busy1 = true; $("send1").disabled = true; $("retry1").style.display = "none"; $("err1").textContent = ""; $("typing1").textContent = "The panel is thinking...";
+  try {
+    const r = await api("interviewer_turn", { packA: S.packA, transcript: S.s1.transcript });
+    S.s1.transcript.push({ who: "ai", text: r.text, at: new Date().toISOString() });
+    if (r.done) { S.s1.done = true; logEvent("part1_complete", `${S.s1.transcript.filter(m=>m.who==="student").length} answers`); }
+    save(); draw1(); speak(r.text, $("speak1").checked); trk1.reset();
+  } catch (e) { $("err1").textContent = e.message; $("retry1").style.display = ""; }
+  finally { busy1 = false; $("typing1").textContent = ""; $("send1").disabled = S.s1.done; $("in1").disabled = S.s1.done; $("next1").disabled = !S.s1.done; if (S.s1.done) $("typing1").textContent = "The interview has ended. Press Continue."; }
+}
+function enterOne() {
+  $("oneLead").textContent = `You are applying for ${S.packA.title} at ${S.packA.business}. Answer each question as if this were a real interview. Ctrl+Enter sends.`;
+  $("jobA").replaceChildren(el("b", { text: S.packA.title }), el("br"), S.packA.business, el("p", { text: S.packA.jd, style: "white-space:pre-wrap" }), el("p", { text: S.packA.ps, style: "white-space:pre-wrap" }));
+  if (!S.s1.t0) { S.s1.t0 = new Date().toISOString(); save(); }
+  draw1();
+  $("next1").disabled = !S.s1.done; $("send1").disabled = S.s1.done; $("in1").disabled = S.s1.done;
+  if (S.s1.done) $("typing1").textContent = "The interview has ended. Press Continue.";
+  else if (!S.s1.transcript.length || S.s1.transcript.at(-1).who === "student") ai1();
+}
+
+// ---------- PART 2 REVIEW ----------
+function appView(c, mini) {
+  const a = c.application;
+  if (mini) return el("div", {}, el("b", { text: `${c.name}, ${c.age}` }), el("p", { text: a.experience }), el("p", { text: "Availability: " + a.availability }));
+  return el("div", {}, el("h3", { text: `Application: ${c.name}, age ${c.age}`, style: "margin-top:0" }),
+    el("dl", {}, ...[["Education",a.education],["Experience",a.experience],["Skills",a.skills],["Availability",a.availability],["Personal statement",a.personal_statement]]
+      .flatMap(([k,v]) => [el("dt", { text: k }), el("dd", { text: v, style: "white-space:pre-wrap" })])));
+}
+async function loadCandidate() {
+  $("errReview").textContent = ""; $("retryApp").style.display = "none";
+  $("appCard").replaceChildren(el("p", { class: "small", text: "Loading the application..." }));
+  try { const r = await api("candidate_profile", { packB: S.packB }); S.candidate = r.candidate; save(); showApp(); }
+  catch (e) { $("errReview").textContent = e.message; $("retryApp").style.display = ""; }
+}
+function showApp() { $("appCard").replaceChildren(appView(S.candidate)); checkReview(); }
+function checkReview() { const w = words($("shortlist").value); $("wcShort").textContent = w + " / 40 words"; $("next2").disabled = !(S.candidate && w >= 40); }
+function bindReview() {
+  const ta = $("shortlist"); guard(ta, "Shortlisting notes");
+  ta.addEventListener("input", () => { S.shortlist = ta.value; save(); checkReview(); });
+  $("retryApp").onclick = loadCandidate;
+  $("next2").onclick = () => { logEvent("shortlist_done", `${words(S.shortlist)} words`); go("three"); };
+}
+function enterReview() { $("shortlist").value = S.shortlist; if (S.candidate) showApp(); else loadCandidate(); checkReview(); }
+
+// ---------- PART 2 INTERVIEW ----------
+let trk3, busy3 = false;
+function bindThree() {
+  const ta = $("in3"); guard(ta, "Part 2 question"); trk3 = tracker(ta); setupMic($("mic3"), ta, trk3);
+  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("send3").click(); });
+  $("send3").onclick = async () => {
+    const text = ta.value.trim(); if (!text || busy3 || S.s3.done) return;
+    const meta = trk3.meta(text); meta.fromPlan = ta.dataset.fromPlan === "1" && meta.keys < 5;
+    S.s3.transcript.push({ who: "student", text, at: new Date().toISOString(), meta });
+    ta.value = ""; ta.dataset.fromPlan = ""; trk3.reset(); save(); draw3(); await ai3();
+  };
+  $("retry3").onclick = ai3;
+  $("end3").onclick = () => {
+    if (!confirm("End the interview now? You cannot add more questions after this.")) return;
+    S.s3.done = true; logEvent("part2_complete", `${qCount()} questions`); save(); go("score");
+  };
+}
+const qCount = () => S.s3.transcript.filter(m => m.who === "student").length;
+function draw3() {
+  renderLog($("log3"), S.s3.transcript, S.s3.t0, S.candidate.name, "You", "S2");
+  $("qcount").textContent = `${qCount()} asked`; $("end3").disabled = qCount() < 5 || busy3;
+}
+async function ai3() {
+  busy3 = true; $("send3").disabled = true; $("retry3").style.display = "none"; $("err3").textContent = ""; $("typing3").textContent = `${S.candidate.name} is answering...`;
+  try {
+    const r = await api("candidate_turn", { packB: S.packB, candidate: S.candidate, transcript: S.s3.transcript });
+    S.s3.transcript.push({ who: "ai", text: r.text, at: new Date().toISOString() }); save(); speak(r.text, $("speak3").checked); trk3.reset();
+  } catch (e) { $("err3").textContent = e.message; $("retry3").style.display = ""; }
+  finally { busy3 = false; $("typing3").textContent = ""; $("send3").disabled = false; draw3(); }
+}
+function enterThree() {
+  if (!S.candidate) return go("review");
+  if (!S.s3.t0) { S.s3.t0 = new Date().toISOString(); save(); }
+  $("appMini").replaceChildren(appView(S.candidate, true));
+  const used = new Set(S.s3.transcript.filter(m => m.who === "student").map(m => m.text.toLowerCase()));
+  $("qlist").replaceChildren(...S.packB.questions.map(q => el("li", { class: used.has(q.toLowerCase()) ? "used" : "", text: q, onclick: (e) => {
+    const ta = $("in3"); ta.value = q; ta.dataset.fromPlan = "1"; ta.focus(); e.currentTarget.classList.add("used"); } })));
+  draw3();
+  if (S.s3.transcript.length && S.s3.transcript.at(-1).who === "student") ai3();
+}
+
+// ---------- SCORING ----------
+function criteriaList() { return [...S.packB.essential.map(c => ({ c, t: "E" })), ...S.packB.desirable.map(c => ({ c, t: "D" }))]; }
+function bindScore() {
+  for (const [id, key, min, wc] of [["justify","justify",60,"wcJustify"],["fair","fair",30,"wcFair"]]) {
+    const ta = $(id); guard(ta, id);
+    ta.addEventListener("input", () => { S.scoring[key] = ta.value; save(); $(wc).textContent = `${words(ta.value)} / ${min} words`; });
+  }
+  $("decision").onchange = (e) => { S.scoring.decision = e.target.value; save(); };
+  $("next4").onclick = () => {
+    const crit = criteriaList(); const miss = [];
+    if (crit.some((_, i) => !S.scoring.scores[i])) miss.push("a score for every criterion");
+    if (!S.scoring.decision) miss.push("a decision");
+    if (words(S.scoring.justify) < 60) miss.push("a 60-word justification");
+    if (words(S.scoring.fair) < 30) miss.push("a 30-word fairness answer");
+    if (miss.length) { $("errScore").textContent = "Missing: " + miss.join(", ") + "."; return; }
+    logEvent("decision_done", S.scoring.decision); go("reflect");
+  };
+}
+function enterScore() {
+  const crit = criteriaList();
+  const head = el("tr", {}, el("th", { text: "Criterion" }), el("th", { text: "Score" }), el("th", { text: "Evidence from the interview or application" }));
+  const rows = crit.map(({ c, t }, i) => {
+    const sel = el("select", { "aria-label": "Score for " + c }, el("option", { value: "", text: "-" }), ...[1,2,3,4,5].map(n => el("option", { value: n, text: n })));
+    sel.value = S.scoring.scores[i] || ""; sel.onchange = () => { S.scoring.scores[i] = sel.value; save(); };
+    const note = el("input", { type: "text", "aria-label": "Evidence for " + c }); note.value = S.scoring.notes[i] || "";
+    note.oninput = () => { S.scoring.notes[i] = note.value; save(); }; guard(note, "score note");
+    return el("tr", {}, el("td", {}, el("span", { class: "tag " + (t === "E" ? "e" : ""), text: t === "E" ? "Essential" : "Desirable" }), " ", c), el("td", {}, sel), el("td", {}, note));
+  });
+  $("scoreTable").replaceChildren(head, ...rows);
+  $("decision").value = S.scoring.decision; $("justify").value = S.scoring.justify; $("fair").value = S.scoring.fair;
+  $("justify").dispatchEvent(new Event("input")); $("fair").dispatchEvent(new Event("input"));
+}
+
+// ---------- REFLECT ----------
+function bindReflect() {
+  for (const k of ["r1","r2","r3"]) { const ta = $(k); guard(ta, "reflection");
+    ta.addEventListener("input", () => { S.reflect[k] = ta.value; save(); $("wc" + k.toUpperCase()).textContent = words(ta.value) + " / 20 words"; }); }
+  $("next5").onclick = () => {
+    if (["r1","r2","r3"].some(k => words(S.reflect[k]) < 20)) { $("errReflect").textContent = "Write at least 20 words for each."; return; }
+    logEvent("finished", ""); go("teacher");
+  };
+}
+function enterReflect() { for (const k of ["r1","r2","r3"]) { $(k).value = S.reflect[k]; $(k).dispatchEvent(new Event("input")); } }
+
+// ---------- TEACHER ----------
+function integritySummary() {
+  const c = (t) => S.integrity.filter(e => e.type === t).length;
+  const away = S.integrity.filter(e => e.type === "left_page");
+  const awaySec = away.reduce((a, e) => { const m = /away (\d+):(\d+)/.exec(e.detail); return a + (m ? +m[1]*60 + +m[2] : 0); }, 0);
+  const typed = [...S.s1.transcript, ...S.s3.transcript].filter(m => m.who === "student" && m.meta && m.meta.mode === "typed" && m.meta.chars > 40);
+  const odd = typed.filter(m => m.meta.keys < m.meta.chars * 0.6);
+  return { pastes: c("paste_blocked") + c("drop_blocked"), leftCount: away.length, awaySec, odd: odd.length,
+    voice: [...S.s1.transcript, ...S.s3.transcript].filter(m => m.who === "student" && m.meta && m.meta.mode !== "typed").length };
+}
+function evidenceText() {
+  const line = (m, t0, ai, pre) => `[${pre} ${mmss(new Date(m.at) - new Date(t0))}] ${m.who === "ai" ? ai : "LEARNER"}: ${m.text}` +
+    (m.meta ? ` {${m.meta.mode}, ${m.meta.chars} chars, ${m.meta.keys} keys, ${Math.round(m.meta.totalMs/1000)}s${m.meta.fromPlan ? ", planned question" : ""}}` : "");
+  const crit = criteriaList().map(({c,t},i) => `- (${t}) ${c}: score ${S.scoring.scores[i]}/5. Note: ${S.scoring.notes[i] || "-"}`).join("\n");
+  const I = integritySummary();
+  return `LEARNER: ${S.student.name} (${S.student.num}), group ${S.student.group}. Catch-up reason: ${S.student.reason || "not given"}.
+Samples used: Part 1 ${S.samplesUsed.a ? "sample pack" : "own/peer pack"}, Part 2 ${S.samplesUsed.b ? "sample pack" : "learner's own documents"}.
+
+=== PART 1: LEARNER AS INTERVIEWEE ===
+Job: ${S.packA.title} at ${S.packA.business}
+${S.s1.transcript.map(m => line(m, S.s1.t0, "PANEL", "S1")).join("\n")}
+
+=== PART 2: LEARNER AS INTERVIEWER ===
+Learner's vacancy: ${S.packB.title} at ${S.packB.business}
+Duties: ${S.packB.jd}
+Learner's planned questions:\n${S.packB.questions.map(q => "- " + q).join("\n")}
+Applicant (AI): ${S.candidate?.name}, ${S.candidate?.age}
+Visible application: ${JSON.stringify(S.candidate?.application)}
+PRIVATE applicant profile (not seen by learner): strengths: ${S.candidate?.hidden.genuine_strengths.join("; ")} | weak spots: ${S.candidate?.hidden.weak_spots.join("; ")} | style: ${S.candidate?.hidden.style}
+Learner's shortlisting notes: ${S.shortlist}
+Transcript:
+${S.s3.transcript.map(m => line(m, S.s3.t0, "APPLICANT", "S2")).join("\n")}
+
+Learner's scoring:\n${crit}
+Decision: ${S.scoring.decision}
+Justification: ${S.scoring.justify}
+Fairness and equal opportunities: ${S.scoring.fair}
+
+=== LEARNER REFLECTION ===
+Candidate role: ${S.reflect.r1}
+Interviewer role: ${S.reflect.r2}
+Skill to develop: ${S.reflect.r3}
+
+=== ACTIVITY LOG ===
+Blocked paste/drop attempts: ${I.pastes}. Left the page ${I.leftCount} times, ${mmss(I.awaySec*1000)} in total. Turns using voice: ${I.voice}. Long typed turns with fewer keystrokes than expected: ${I.odd}.
+Events:\n${S.integrity.map(e => `${e.at} ${e.step} ${e.type} ${e.detail}`).join("\n")}`;
+}
+
+function bindTeacher() {
+  $("t-name").value = S.teacher.name;
+  $("t-name").oninput = (e) => { S.teacher.name = e.target.value; save(); };
+  const gen = async () => {
+    $("errTeacher").textContent = ""; $("btnReport").disabled = true; $("btnRegen").disabled = true;
+    $("evidence").replaceChildren(el("p", { class: "small", text: "Drafting the observation record. This takes up to a minute..." }));
+    try {
+      const r = await api("report", { evidence: evidenceText() }, { "x-teacher-code": $("t-code").value });
+      S.report = r.report; S.teacher.statement = r.report.witness_statement;
+      S.teacher.judgements = Object.fromEntries(r.report.criteria.map(c => [c.code, c.judgement]));
+      S.teacher.generatedAt = new Date().toISOString(); save(); renderEvidence();
+    } catch (e) { $("errTeacher").textContent = e.message; S.report ? renderEvidence() : $("evidence").replaceChildren(); }
+    finally { $("btnReport").disabled = false; $("btnRegen").disabled = false; }
+  };
+  $("btnReport").onclick = gen;
+  $("btnRegen").onclick = () => { if (confirm("Replace the draft and your edits with a new draft?")) gen(); };
+  $("btnPrint").onclick = () => window.print();
+  $("btnJson").onclick = () => {
+    const blob = new Blob([JSON.stringify({ ...S, code: undefined }, null, 2)], { type: "application/json" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: `U8_interview_${(S.student.num || "learner").replace(/\W+/g,"_")}.json` }); a.click();
+  };
+  $("btnReset").onclick = () => {
+    if (!confirm("Clear everything on this device and start a new learner? Print or download first.")) return;
+    const code = S.code; S = blank(); S.code = code; save(); location.reload();
+  };
+}
+
+function renderEvidence() {
+  const R = S.report, I = integritySummary();
+  const box = $("evidence");
+  const list = (arr) => el("ul", {}, ...(arr && arr.length ? arr : ["None noted"]).map(x => el("li", { text: x })));
+  const tr = (t, t0, ai, pre) => el("div", { class: "tr" }, ...t.map(m => el("p", {}, el("b", { text: `[${pre} ${mmss(new Date(m.at) - new Date(t0))}] ${m.who === "ai" ? ai : "Learner"}:` }), " ", m.text,
+    m.meta ? el("span", { class: "small", text: `  (${m.meta.mode}${m.meta.fromPlan ? ", planned" : ""})` }) : null)));
+
+  // Editable on screen; a plain mirror prints so long text is never clipped.
+  const editable = (key, attrs) => {
+    const ta = el("textarea", attrs); ta.value = S.teacher[key] || "";
+    const mirror = el("div", { class: "print-only mirror", text: ta.value });
+    ta.oninput = () => { S.teacher[key] = ta.value; mirror.textContent = ta.value; save(); };
+    return el("div", {}, ta, mirror);
+  };
+  const stmt = editable("statement", { style: "min-height:260px" });
+  const comments = editable("comments", { placeholder: "Assessor comments, feedback to learner, actions" });
+
+  const critRows = R.criteria.map(c => {
+    const sel = el("select", {}, ...["Evidenced","Partly evidenced","Not evidenced"].map(v => el("option", { value: v, text: v })));
+    sel.value = S.teacher.judgements[c.code] || c.judgement;
+    const shown = el("b", { class: "print-only", text: sel.value });
+    sel.onchange = () => { S.teacher.judgements[c.code] = sel.value; shown.textContent = sel.value; save(); };
+    return el("tr", {}, el("td", {}, el("b", { text: c.code })), el("td", {}, el("span", { class: "small", text: "AI draft: " + c.judgement }), el("br"), "Assessor: ", sel, shown),
+      el("td", {}, el("p", { text: c.rationale, style: "margin-top:0" }), list(c.evidence)));
+  });
+  const crit = criteriaList();
+
+  box.replaceChildren(
+    el("h2", { text: "Unit 8 Recruitment and Selection Process: interview observation record" }),
+    el("table", {},
+      el("tr", {}, el("th", { text: "Learner" }), el("td", { text: `${S.student.name} (${S.student.num})` }), el("th", { text: "Group" }), el("td", { text: S.student.group })),
+      el("tr", {}, el("th", { text: "Date" }), el("td", { text: S.student.date }), el("th", { text: "Catch-up reason" }), el("td", { text: S.student.reason || "-" })),
+      el("tr", {}, el("th", { text: "Format" }), el("td", { colspan: 3, text: "Supervised role play. Part 1: learner interviewed by an AI panel. Part 2: learner interviewed an AI applicant for their own vacancy, then scored and made a decision. Full timestamped transcripts below." }))),
+    el("div", { class: "warnbox no-print", text: "Everything below the criteria table is an AI draft generated from the transcripts. Check it against the transcript, edit the witness statement and set your own judgements before signing. The assessment decision is yours." }),
+    el("h3", { text: "Criteria" }),
+    el("table", {}, el("tr", {}, el("th", { text: "Criterion" }), el("th", { text: "Judgement" }), el("th", { text: "Rationale and evidence" })), ...critRows),
+    el("p", { class: "small", text: "B.P4 and B.M2 can be evidenced by this activity. B.P3 (documents), C.P5 (SWOT), C.P6 (development plan), C.M3, B.D2 and C.D3 are assessed from the learner's written work, which this record supports." }),
+    el("h3", { text: "Witness statement (assessor to edit)" }), stmt,
+    el("h3", { text: "Assessor comments" }), comments,
+    el("div", { class: "sig" }, el("div", { text: `Assessor: ${S.teacher.name || ""}` }), el("div", { text: "Signature and date" }),
+      el("div", { text: `Learner: ${S.student.name}` }), el("div", { text: "Learner declaration: this was my own work. Signature and date" })),
+    el("h3", { text: "Summary" }), el("p", { text: R.summary }),
+    el("h3", { text: "As interviewee" }), el("b", { text: "Strengths" }), list(R.interviewee.strengths), el("b", { text: "To develop" }), list(R.interviewee.development),
+    el("h3", { text: "As interviewer" }), el("b", { text: "Strengths" }), list(R.interviewer.strengths), el("b", { text: "To develop" }), list(R.interviewer.development),
+    el("b", { text: "Probing questions asked" }), list(R.interviewer.probing_questions),
+    el("b", { text: "Applicant weak spots surfaced" }), list(R.interviewer.weak_spots_surfaced),
+    el("b", { text: "Applicant weak spots missed" }), list(R.interviewer.weak_spots_missed),
+    el("b", { text: "Quality of decision" }), el("p", { text: R.interviewer.decision_quality }),
+    el("h3", { text: "Communication" }), el("p", { text: R.communication }),
+    el("h3", { text: "Starting points for the learner's SWOT (C.P5)" }),
+    el("table", {}, ...[["Strengths",R.swot_prompts.strengths],["Weaknesses",R.swot_prompts.weaknesses],["Opportunities",R.swot_prompts.opportunities],["Threats",R.swot_prompts.threats]]
+      .map(([k,v]) => el("tr", {}, el("th", { text: k, style: "width:140px" }), el("td", { text: v })))),
+    el("h3", { text: "Activity log" }),
+    el("p", { text: `Blocked paste attempts: ${I.pastes}. Left the page: ${I.leftCount} times (${mmss(I.awaySec*1000)} total). Turns spoken with the microphone: ${I.voice}. Long typed turns with fewer keystrokes than characters expected: ${I.odd}.` }),
+    list(R.integrity_notes),
+    el("h3", { text: "Part 1 transcript: learner as interviewee" }), el("p", { class: "small", text: `${S.packA.title}, ${S.packA.business}` }), tr(S.s1.transcript, S.s1.t0, "Panel", "S1"),
+    el("h3", { text: "Part 2: application reviewed" }), appView(S.candidate),
+    el("p", {}, el("b", { text: "Learner's shortlisting notes: " }), S.shortlist),
+    el("h3", { text: "Part 2 transcript: learner as interviewer" }), el("p", { class: "small", text: `${S.packB.title}, ${S.packB.business}` }), tr(S.s3.transcript, S.s3.t0, S.candidate.name, "S2"),
+    el("h3", { text: "Learner's scoring and decision" }),
+    el("table", {}, el("tr", {}, el("th", { text: "Criterion" }), el("th", { text: "Score" }), el("th", { text: "Evidence" })),
+      ...crit.map(({c,t},i) => el("tr", {}, el("td", { text: `(${t === "E" ? "Essential" : "Desirable"}) ${c}` }), el("td", { text: S.scoring.scores[i] + "/5" }), el("td", { text: S.scoring.notes[i] || "" })))),
+    el("p", {}, el("b", { text: "Decision: " }), S.scoring.decision),
+    el("p", {}, el("b", { text: "Justification: " }), S.scoring.justify),
+    el("p", {}, el("b", { text: "Fairness: " }), S.scoring.fair),
+    el("h3", { text: "Learner reflection" }),
+    el("p", {}, el("b", { text: "As candidate: " }), S.reflect.r1), el("p", {}, el("b", { text: "As interviewer: " }), S.reflect.r2), el("p", {}, el("b", { text: "Skill to develop: " }), S.reflect.r3),
+    el("h3", { text: "Learner's planned questions (from B.P3 documents)" }), list(S.packB.questions),
+    el("p", { class: "small", text: `Draft generated ${S.teacher.generatedAt ? new Date(S.teacher.generatedAt).toLocaleString("en-GB") : ""}. Activity started ${new Date(S.created).toLocaleString("en-GB")}.` })
+  );
+  $("printRow").hidden = false;
+}
+function enterTeacher() { if (S.report) renderEvidence(); }
+
+// ---------- boot ----------
+bindStart(); bindOne(); bindReview(); bindThree(); bindScore(); bindReflect(); bindTeacher();
+// Don't let a learner jump back into a finished part
+go(S.step || "start");
+window.addEventListener("beforeunload", (e) => { if (!["start","teacher"].includes(S.step)) { e.preventDefault(); e.returnValue = ""; } });
+})();
+</script>
+</body>
+</html>

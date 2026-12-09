@@ -1,0 +1,17 @@
+{
+  "name": "u8-interview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BTEC Unit 8 catch-up selection interview (interviewee and interviewer role play) with evidence pack.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  }
+}
