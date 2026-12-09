@@ -134,7 +134,7 @@
 
   <div class="card">
     <h2>Part 1 job pack: the job you are applying for</h2>
-    <p class="lead">Use a classmate's job pack if your teacher gives you one (that is what the spec expects). Otherwise use a sample.</p>
+    <p class="lead">Pick the job your teacher gives you. It must be a different job from Part 2. Or type in a classmate's job pack.</p>
     <div class="presetrow" id="presetsA"></div>
     <div class="grid2">
       <div><label for="a-title">Job title</label><input type="text" id="a-title"></div>
@@ -146,7 +146,7 @@
 
   <div class="card">
     <h2>Part 2 job pack: your own job role</h2>
-    <p class="lead">Use the documents you made for B.P3 (job description, person specification, interview questions). You will interview an applicant for this job.</p>
+    <p class="lead">Use the documents you made for B.P3 if you have them. If not, pick a job pack and change the questions into your own words. You will interview an applicant for this job.</p>
     <div class="presetrow" id="presetsB"></div>
     <div class="grid2">
       <div><label for="b-title">Job title</label><input type="text" id="b-title"></div>
@@ -159,7 +159,7 @@
     </div>
     <label for="b-qs">Your planned interview questions <span class="hint">one per line, at least 5</span></label>
     <textarea id="b-qs" style="min-height:140px"></textarea>
-    <div class="warnbox" id="sampleWarn" style="display:none">You are using sample documents for Part 2. That still evidences B.P4, but your teacher will want your own B.P3 documents for the portfolio.</div>
+    <div class="warnbox" id="sampleWarn" style="display:none">You are using a class job pack for Part 2. That still evidences B.P4, but your teacher will want your own B.P3 documents for the portfolio.</div>
     <div class="err" id="startErr"></div>
     <div class="row end"><button id="btnStart">Start Part 1</button></div>
   </div>
@@ -307,44 +307,47 @@
 "use strict";
 
 // ---------- presets ----------
-const PRESETS_A = {
-  "Customer Service Assistant (supermarket)": {
-    title: "Customer Service Assistant (part time)",
-    business: "A national supermarket chain with over 300 stores and 60,000 staff",
-    jd: "Serve customers on tills and self-checkout.\nHandle customer queries, refunds and complaints politely.\nKeep shelves stocked, rotated and tidy.\nFollow food safety and age-restricted sales procedures.\nWork as part of a team across weekday evenings and weekends.",
-    ps: "Essential: good communication skills; friendly and polite manner; reliable and punctual; able to work in a team; basic numeracy.\nDesirable: previous customer-facing experience; experience handling cash; awareness of food hygiene."
+// Class job packs, from the real adverts supplied by the teacher.
+// Each pack works for Part 1 (apply for it) and Part 2 (interview for it).
+const JOBS = {
+  "BBC Technical Operator Apprentice": {
+    title: "Broadcast & Media Systems Technical Operator Apprentice (Level 3, 2 years)",
+    business: "BBC (London or Leeds). Public service broadcaster that takes on over 250 apprentices a year",
+    jd: "Support live and recorded broadcasts across sound and vision.\nWork across studios, galleries and post-production suites, and on location.\nWork closely with journalists and production teams to see how content comes together end to end.\nLearn on the job towards the Level 3 Broadcast and Media Systems Technical Operator apprenticeship.\n35 hours a week, shifts. Starts 8 September 2026. Fixed-term apprenticeship with career support at the end.",
+    ess: "GCSE Maths and English at grade 4/C or equivalent (or willing to achieve Functional Skills Level 2)\nProblem-solving and analytical skills\nLogical thinking\nTeam working\nInitiative\nPatience and a non-judgemental attitude\nNo existing Level 3+ qualification in media, TV, film, audio or radio production",
+    des: "Creative approach\nInterest in broadcasting, technology and how TV, radio and digital content is made",
+    qs: "Why do you want an apprenticeship at the BBC rather than going to university?\nWhat do you know about the BBC and the work of a technical operator?\nTell me about a time you solved a technical or practical problem. What did you do?\nLive broadcasts can go wrong with seconds to fix them. How do you stay calm under pressure?\nDescribe a time you worked in a team where people had different ideas. How did you handle it?\nThis role involves shifts and travel to locations. How would you manage that?\nWhat do you hope to be doing when the two years are finished?"
   },
-  "Trainee Administrator (bank)": {
-    title: "Trainee Administrator (apprenticeship)",
-    business: "A UK high-street bank with over 20,000 employees",
-    jd: "Process customer documents and update records accurately.\nAnswer phone and email enquiries and pass on messages.\nSupport the team with filing, data entry and scheduling.\nFollow data protection (UK GDPR) and confidentiality rules.\nComplete an apprenticeship qualification alongside work.",
-    ps: "Essential: accurate attention to detail; good written and spoken English; confident with Microsoft Office; organised; respects confidentiality.\nDesirable: office or work experience; Level 3 Business study; interest in financial services."
+  "Costa Coffee Barista": {
+    title: "Barista (part time, permanent, 15 hours a week)",
+    business: "Costa Coffee, Hastings store. Owned by Coca-Cola, over 2,000 UK stores",
+    jd: "Serve great coffee and give customers an energising experience.\nLearn the menu and keep standards high.\nKeep the store clean, welcoming and running smoothly.\nWork as a team player to make the store the best it can be.\nFlexible shifts. £13.12 to £14.12 an hour, 50% staff discount, matched pension up to 10%.",
+    ess: "Great communication skills\nA genuine people focus and enthusiasm for working with others\nA calm, composed approach under pressure\nAccountability and pride in delivering quality\nResourcefulness, adaptability and a positive, can-do attitude",
+    des: "Previous customer service or hospitality experience\nUnderstanding of Costa's values (Discipline to Deliver, Passion for Progress, Win with Warmth, Courage to Challenge, Trusted Team Player)",
+    qs: "Why do you want to work for Costa Coffee?\nCosta's values include 'Win with Warmth'. What does that mean to you, and when have you shown it?\nTell me about a time you gave a customer, or someone else, really good service.\nIt's a busy Saturday, the queue is out the door and a customer says their drink is wrong. What do you do?\nDescribe a time you had to stay calm when things got stressful.\nHow would you make sure the store stays clean and up to standard during a busy shift?\nWhat hours and days could you work?"
   },
-  "Junior Sales Assistant (fashion retail)": {
-    title: "Junior Sales Assistant",
-    business: "A fashion retailer with 450 stores across the UK and Europe",
-    jd: "Greet customers and help them find products.\nUse tills and process returns.\nRecommend products and promote store offers to hit sales targets.\nReplenish stock and keep displays merchandised.\nHelp with stock deliveries and stock counts.",
-    ps: "Essential: confident communicator; interest in fashion and the brand; team player; flexible about shifts including Saturdays.\nDesirable: sales or retail experience; social media awareness; second language."
+  "NHS Outpatient Booking Clerk": {
+    title: "Elective Outpatient Booking Clerk (Band 2)",
+    business: "East Sussex Healthcare NHS Trust, Conquest Hospital, Hastings. One of the largest employers in East Sussex",
+    jd: "Process new patient referrals, including through the Electronic Referral System, and keep patient details on the Patient Administration System (PAS) accurate.\nBook new and follow-up outpatient appointments so clinics are fully used, following Trust policy and referral-to-treatment guidelines.\nHandle a high volume of incoming and outgoing patient calls on a telephone rota: bookings, rescheduling and queries.\nFill late cancellations and escalate capacity problems.\nKeep patient information confidential under the Data Protection Act and Trust Information Governance Policy.\nShifts between 8am and 6pm Monday to Friday, some Saturday mornings. DBS check required.",
+    ess: "Good general education to GCSE level, including English and Maths\nPrevious admin or clerical experience in a busy office, or similar skills\nGood keyboard and IT skills, including Word, Excel and Outlook\nAble to work to deadlines in a pressurised environment\nGood interpersonal skills and a professional telephone manner\nAble to work on own initiative and as part of a team",
+    des: "ECDL or other IT qualification\nExperience of a Patient Administration System (PAS)\nCustomer care experience, preferably in healthcare\nAbility to control a conversation with a difficult or emotional patient\nGood time management",
+    qs: "Why do you want to work for the NHS in an admin role?\nThis job involves a lot of phone calls with patients. What makes a good telephone manner?\nA patient rings, upset because their appointment has been cancelled again. Talk me through how you would handle the call.\nWhy is confidentiality so important in this role, and how would you protect patient information?\nTell me about a time you had to be very accurate with information or data.\nDescribe a time you had several deadlines at once. How did you prioritise?\nWhich Microsoft Office programs have you used, and what for?"
+  },
+  "Waitrose Supermarket Assistant": {
+    title: "Supermarket Assistant (Partner)",
+    business: "Waitrose, part of the John Lewis Partnership, the UK's largest employee-owned business",
+    jd: "Give great Partner-led service to customers on every visit.\nReplenish stock so shelves stay full and products are in the right place.\nPick online customer orders ready for delivery drivers.\nReduce waste by checking dates and marking down products near their sell-by date.\nSupport the wider shop team: checkouts, Click & Collect and on-demand orders.\nKeep a safe, tidy working environment. Night premium of £3.75 an hour between 10pm and 6am.",
+    ess: "Communication skills to work well in a team and with customers",
+    des: "Experience in a customer-facing role\nUp-to-date knowledge of, and strong interest in, food and drink trends\nA flexible approach to support the whole branch",
+    qs: "Why do you want to work for Waitrose rather than another supermarket?\nWaitrose staff are Partners who co-own the business. What difference do you think that makes?\nTell me about a time you communicated well as part of a team.\nA customer asks for a product you can't find on the shelf. What do you do?\nHow would you stay accurate when picking online orders against the clock?\nWhat food or drink trends have you noticed recently?\nHow flexible could you be with shifts and moving between tasks in the shop?"
   }
 };
-const PRESETS_B = {
-  "Café Team Member (coffee chain)": {
-    title: "Café Team Member",
-    business: "A coffee shop chain with over 1,000 UK outlets",
-    jd: "Prepare and serve hot and cold drinks and food to brand standards.\nTake orders and payments accurately.\nKeep the café clean and follow food hygiene rules.\nWork quickly as part of a team during busy periods.",
-    ess: "Friendly customer service skills\nAble to work well in a team under pressure\nReliable and punctual\nWilling to follow food hygiene procedures",
-    des: "Previous hospitality or customer service experience\nFood hygiene certificate\nAvailable at weekends",
-    qs: "Why do you want to work for us?\nWhat do you know about our company?\nTell me about a time you worked in a team to get something done.\nHow would you deal with a customer who is unhappy with their drink?\nHow do you cope when you are under pressure?\nWhat are your strengths and what would you like to improve?\nWhat availability do you have?"
-  },
-  "Warehouse Operative (online retailer)": {
-    title: "Warehouse Operative (seasonal)",
-    business: "An online retailer with 25 UK distribution centres and 70,000 staff",
-    jd: "Pick and pack customer orders accurately using a handheld scanner.\nMeet productivity targets.\nFollow health and safety rules including manual handling.\nWork rotating shifts during the peak season (October to January).",
-    ess: "Able to follow instructions accurately\nReliable and good attendance\nAware of the importance of health and safety\nAble to work to targets",
-    des: "Previous warehouse or physical work\nExperience using scanners or stock systems\nFlexible about shifts",
-    qs: "Why are you interested in this seasonal role?\nHow would you make sure you pick orders accurately?\nTell me about a time you had to meet a deadline or target.\nWhat would you do if you saw a colleague lifting something unsafely?\nHow do you stay motivated doing repetitive work?\nWhat shifts can you work?"
-  }
-};
+const PRESETS_A = Object.fromEntries(Object.entries(JOBS).map(([k, j]) => [k, {
+  title: j.title, business: j.business, jd: j.jd,
+  ps: "Essential:\n- " + j.ess.split("\n").join("\n- ") + "\n\nDesirable:\n- " + j.des.split("\n").join("\n- ")
+}]));
+const PRESETS_B = JOBS;
 
 // ---------- state ----------
 const KEY = "u8i_state_v1";
@@ -461,10 +464,10 @@ function bindStart() {
   f("a-title", S.packA.title); f("a-biz", S.packA.business); f("a-jd", S.packA.jd); f("a-ps", S.packA.ps);
   f("b-title", S.packB.title); f("b-biz", S.packB.business); f("b-jd", S.packB.jd);
   f("b-ess", S.packB.essential.join("\n")); f("b-des", S.packB.desirable.join("\n")); f("b-qs", S.packB.questions.join("\n"));
-  for (const [name,p] of Object.entries(PRESETS_A)) $("presetsA").append(el("button", { class: "ghost", type: "button", text: "Sample: " + name, onclick: () => {
+  for (const [name,p] of Object.entries(PRESETS_A)) $("presetsA").append(el("button", { class: "ghost", type: "button", text: name, onclick: () => {
     f("a-title", p.title); f("a-biz", p.business); f("a-jd", p.jd); f("a-ps", p.ps); S.samplesUsed.a = true; } }));
-  for (const [name,p] of Object.entries(PRESETS_B)) $("presetsB").append(el("button", { class: "ghost", type: "button", text: "Sample: " + name, onclick: () => {
-    f("b-title", p.title); f("b-biz", p.business); f("b-jd", p.jd); f("b-ess", p.ess); f("b-des", p.des); f("b-qs", p.qs); S.samplesUsed.b = true; $("sampleWarn").style.display = "block"; } }));
+  for (const [name,p] of Object.entries(PRESETS_B)) $("presetsB").append(el("button", { class: "ghost", type: "button", text: name, onclick: () => {
+    f("b-title", p.title); f("b-biz", p.business); f("b-jd", p.jd); f("b-ess", p.ess); f("b-des", p.des); f("b-qs", p.qs); S.samplesUsed.b = true; S.samplesUsed.bName = name; $("sampleWarn").style.display = "block"; } }));
   if (S.samplesUsed.b) $("sampleWarn").style.display = "block";
 
   $("btnStart").onclick = async () => {
@@ -482,6 +485,7 @@ function bindStart() {
     if (!S.packB.title || !S.packB.business || words(S.packB.jd) < 10) miss.push("Part 2 job title, business and duties");
     if (S.packB.essential.length < 2) miss.push("at least 2 essential criteria");
     if (S.packB.questions.length < 5) miss.push("at least 5 interview questions");
+    if (S.packA.title && S.packA.title === S.packB.title) miss.push("a different job for Part 1 and Part 2");
     if (miss.length) { err.textContent = "Missing: " + miss.join(", ") + "."; return; }
     $("btnStart").disabled = true;
     try {
@@ -646,6 +650,11 @@ function bindReflect() {
 function enterReflect() { for (const k of ["r1","r2","r3"]) { $(k).value = S.reflect[k]; $(k).dispatchEvent(new Event("input")); } }
 
 // ---------- TEACHER ----------
+function qEdited() {
+  const orig = new Set(lines(PRESETS_B[S.samplesUsed.bName]?.qs || "").map(q => q.toLowerCase()));
+  const own = S.packB.questions.filter(q => !orig.has(q.toLowerCase())).length;
+  return `${own} of ${S.packB.questions.length} planned questions written or reworded by the learner`;
+}
 function integritySummary() {
   const c = (t) => S.integrity.filter(e => e.type === t).length;
   const away = S.integrity.filter(e => e.type === "left_page");
@@ -661,7 +670,7 @@ function evidenceText() {
   const crit = criteriaList().map(({c,t},i) => `- (${t}) ${c}: score ${S.scoring.scores[i]}/5. Note: ${S.scoring.notes[i] || "-"}`).join("\n");
   const I = integritySummary();
   return `LEARNER: ${S.student.name} (${S.student.num}), group ${S.student.group}. Catch-up reason: ${S.student.reason || "not given"}.
-Samples used: Part 1 ${S.samplesUsed.a ? "sample pack" : "own/peer pack"}, Part 2 ${S.samplesUsed.b ? "sample pack" : "learner's own documents"}.
+Job packs: Part 1 ${S.samplesUsed.a ? "class job pack" : "own/peer pack"}, Part 2 ${S.samplesUsed.b ? "class job pack (" + qEdited() + ")" : "learner's own documents"}.
 
 === PART 1: LEARNER AS INTERVIEWEE ===
 Job: ${S.packA.title} at ${S.packA.business}
@@ -756,6 +765,7 @@ function renderEvidence() {
     el("div", { class: "warnbox no-print", text: "Everything below the criteria table is an AI draft generated from the transcripts. Check it against the transcript, edit the witness statement and set your own judgements before signing. The assessment decision is yours." }),
     el("h3", { text: "Criteria" }),
     el("table", {}, el("tr", {}, el("th", { text: "Criterion" }), el("th", { text: "Judgement" }), el("th", { text: "Rationale and evidence" })), ...critRows),
+    S.samplesUsed.b ? el("p", { class: "small", text: `Part 2 used a class job pack: ${qEdited()}.` }) : null,
     el("p", { class: "small", text: "B.P4 and B.M2 can be evidenced by this activity. B.P3 (documents), C.P5 (SWOT), C.P6 (development plan), C.M3, B.D2 and C.D3 are assessed from the learner's written work, which this record supports." }),
     el("h3", { text: "Witness statement (assessor to edit)" }), stmt,
     el("h3", { text: "Assessor comments" }), comments,
